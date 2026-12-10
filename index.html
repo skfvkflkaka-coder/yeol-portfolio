@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>YEOL — Portfolio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+:root{--white:#fff;--black:#171717;--orange:#f47732;--gray:#777;--line:#e9e9e9;--side:224px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--white);color:var(--black);font-family:Manrope,'Noto Sans KR',sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);padding:34px 26px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:#fff;z-index:5}
+.logo{font-size:26px;font-weight:800;letter-spacing:-.09em}.logo b{color:var(--orange)}
+.side-caption{font:10px 'DM Mono',monospace;letter-spacing:.13em;color:#999;margin-top:8px}
+.nav{display:grid;gap:8px;margin-top:100px}.nav button{border:0;background:transparent;text-align:left;padding:13px 12px;color:#777;font-size:13px;letter-spacing:-.02em;display:flex;align-items:center;gap:12px;transition:.2s}
+.nav button:before{content:"";width:5px;height:5px;border-radius:50%;background:transparent}.nav button:hover,.nav button.active{color:var(--black)}.nav button.active:before{background:var(--orange)}
+.side-bottom{margin-top:auto;display:grid;gap:12px}.side-bottom a,.admin-link{font:10px 'DM Mono',monospace;color:#888;letter-spacing:.06em}.side-bottom a:hover,.admin-link:hover{color:var(--orange)}.admin-link{border:0;background:none;text-align:left;padding:0}
+main{margin-left:var(--side);min-height:100vh}.page{display:none;min-height:100vh;padding:54px clamp(28px,6vw,92px) 64px;animation:fade .25s ease}.page.active{display:block}@keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;font:10px 'DM Mono',monospace;letter-spacing:.13em;color:#999;text-transform:uppercase}
+.home-content{min-height:calc(100vh - 118px);display:flex;flex-direction:column;justify-content:center;padding:55px 0 30px}
+.kicker{font:11px 'DM Mono',monospace;color:var(--orange);letter-spacing:.14em}
+.hero-title{font-size:clamp(58px,9vw,124px);line-height:.86;letter-spacing:-.09em;margin:30px 0 35px;font-weight:800}.hero-title span{color:var(--orange)}
+.hero-desc{font-size:clamp(13px,1.5vw,17px);line-height:1.7;letter-spacing:-.04em;max-width:520px}.hero-foot{display:flex;justify-content:space-between;align-items:end;margin-top:70px;color:#999;font:10px 'DM Mono',monospace;letter-spacing:.1em}
+.page-title{font-size:clamp(46px,7vw,82px);line-height:.95;letter-spacing:-.085em;margin:28px 0 14px}.page-sub{color:#888;font-size:13px;line-height:1.7;margin:0 0 42px}
+.category-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 30px}.category-tabs button{border:1px solid var(--line);background:#fff;border-radius:30px;padding:9px 16px;font:10px 'DM Mono',monospace;color:#777}.category-tabs button.active,.category-tabs button:hover{background:var(--black);border-color:var(--black);color:#fff}
+/* Album-like masonry collage: each artwork keeps its original aspect ratio. */
+.art-wall{columns:3 220px;column-gap:14px;column-fill:balance}
+.art-tile{position:relative;display:inline-block;width:100%;break-inside:avoid;margin:0 0 14px;overflow:hidden;background:#f1eee9;vertical-align:top}
+.art-tile img{display:block;width:100%;height:auto;object-fit:contain;transition:transform .5s ease}.art-tile:hover img{transform:scale(1.015)}
+.art-tile .placeholder{width:100%;display:grid;place-items:center;font:italic clamp(32px,5vw,70px) Georgia,serif;color:rgba(255,255,255,.85)}
+.art-tile .tile-category{position:absolute;left:12px;bottom:10px;color:#fff;font:9px 'DM Mono',monospace;letter-spacing:.1em;text-shadow:0 1px 8px #0008;opacity:0;transition:.2s}.art-tile:hover .tile-category{opacity:1}
+.admin-work-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}.admin-work-actions button{border:1px solid var(--line);background:#fff;padding:6px 9px;color:#555;font-size:11px}.admin-work-actions button:disabled{opacity:.3;cursor:not-allowed}.admin-work-actions button.delete-work{border:0;color:var(--orange)}
+.contact-layout{min-height:calc(100vh - 118px);display:flex;flex-direction:column;justify-content:center}.contact-title{font-size:clamp(64px,11vw,140px);line-height:.85;letter-spacing:-.1em;margin:38px 0 65px}.contact-title span{color:var(--orange)}
+.contact-list{border-top:1px solid var(--line);max-width:850px}.contact-row{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);font-size:18px}.contact-row small{font:10px 'DM Mono',monospace;color:#999}.contact-row:hover{color:var(--orange)}
+/* Server-backed admin */
+.admin-login{max-width:720px;border:1px solid var(--line);padding:20px;margin:22px 0}.admin-login h3{margin:0 0 14px}.admin-note{white-space:pre-line} [hidden]{display:none!important}
+/* Admin demo */
+.admin-panel{max-width:900px}.admin-panel h2{font-size:30px;letter-spacing:-.06em}.admin-note{background:#fff6f0;border-left:3px solid var(--orange);padding:14px 16px;color:#7a5948;font-size:12px;line-height:1.7;margin:22px 0}
+.admin-section{border-top:1px solid var(--line);padding:24px 0}.admin-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.admin-field{display:grid;gap:6px}.admin-field label{font:10px 'DM Mono',monospace;color:#888}.admin-field.full{grid-column:1/-1}.admin-field textarea{min-height:88px;resize:vertical;line-height:1.6}@media(max-width:600px){.admin-fields{grid-template-columns:1fr}.admin-field.full{grid-column:auto}}.admin-section h3{font-size:15px;margin:0 0 16px}.admin-row{display:flex;gap:10px;flex-wrap:wrap}.admin-input{border:1px solid var(--line);padding:11px 12px;min-width:0;flex:1;font-size:12px}.orange-btn{background:var(--orange);color:white;border:0;padding:11px 16px;font-size:11px}.plain-btn{background:white;border:1px solid var(--line);padding:9px 12px;font-size:11px}.admin-list{display:grid;gap:8px;margin-top:14px}.admin-item{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);padding:10px 12px;font-size:12px;gap:10px}.admin-item button{border:0;background:none;color:var(--orange);font-size:11px}
+.mobile-head{display:none}.admin-mobile{display:none}
+@media(max-width:760px){
+ :root{--side:0px}.sidebar{position:sticky;top:0;width:100%;height:auto;padding:15px 18px;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center;justify-content:space-between}.logo{font-size:22px}.side-caption,.side-bottom{display:none}.nav{display:flex;gap:3px;margin:0}.nav button{padding:9px 7px;font-size:10px;gap:0}.nav button:before{display:none}.nav button.active{color:var(--orange)}.nav button.admin-mobile{display:block;color:var(--orange)}main{margin:0}.page{padding:30px 18px 45px;min-height:calc(100vh - 58px)}.home-content,.contact-layout{min-height:calc(100vh - 130px)}.hero-title{font-size:clamp(58px,15vw,100px)}.hero-foot{margin-top:50px}.art-wall{columns:2 140px;column-gap:8px}.art-tile{margin-bottom:8px}
+}
+@media(max-width:390px){.nav button{font-size:9px;padding:8px 5px}.logo{font-size:19px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="logo" href="#home" aria-label="YEOL HOME">YEOL<b>.</b></a>
+  <div class="side-caption">ILLUSTRATOR PORTFOLIO</div>
+  <nav class="nav" aria-label="메인 메뉴">
+    <button class="active" data-page="home">MAIN HOME</button>
+    <button data-page="works">PORTFOLIO</button>
+    <button data-page="contact">CONTACT</button>
+    <button class="admin-mobile" data-page="admin">ADMIN</button>
+  </nav>
+  <div class="side-bottom">
+    <button class="admin-link" data-page="admin">ADMIN ↗</button>
+    <span class="side-caption">© YEOL 2026</span>
+  </div>
+</aside>
+<main>
+  <section class="page active" id="home">
+    <div class="topline"><span>ILLUSTRATOR PORTFOLIO</span><span>2026 — SEOUL</span></div>
+    <div class="home-content">
+      <div class="kicker" id="homeKicker">WELCOME TO MY WORLD</div>
+      <h1 class="hero-title" id="homeTitle">Hello,<br>I'm YEOL<span>.</span></h1>
+      <p class="hero-desc" id="homeDescription">안녕하세요, 일러스트레이터 열입니다.<br>그림으로 취향과 이야기를 수집하고, 저만의 시선으로 표현합니다.</p>
+      <div class="hero-foot"><span id="homeFooterLeft">ILLUSTRATION & VISUAL STORIES</span><span id="homeFooterRight">SCROLL NOT REQUIRED ↓</span></div>
+    </div>
+  </section>
+
+  <section class="page" id="works">
+    <div class="topline"><span>02 / SELECTED WORKS</span><span>YEOL'S ARCHIVE</span></div>
+    <h1 class="page-title">Portfolio<span style="color:var(--orange)">.</span></h1>
+    <p class="page-sub">작업물을 선택해 감상해 주세요.</p>
+    <div class="category-tabs" id="categoryTabs"></div>
+    <div class="art-wall" id="artWall"></div>
+  </section>
+
+  <section class="page" id="contact">
+    <div class="topline"><span>03 / GET IN TOUCH</span><span>CONTACT</span></div>
+    <div class="contact-layout">
+      <div class="kicker" id="contactKicker">HAVE A NICE DAY</div>
+      <h1 class="contact-title" id="contactTitle">Let's talk<span>.</span></h1>
+      <div class="contact-list">
+        <a class="contact-row" id="twitterLink" href="https://twitter.com/" target="_blank" rel="noreferrer"><span>Twitter / X</span><small id="twitterText">@YOUR_ID ↗</small></a>
+        <a class="contact-row" id="instaLink" href="https://instagram.com/" target="_blank" rel="noreferrer"><span>Instagram</span><small id="instaText">@YOUR_ID ↗</small></a>
+        <a class="contact-row" id="emailLink" href="mailto:your@email.com"><span>Email</span><small id="emailText">YOUR@EMAIL.COM ↗</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="admin">
+    <div class="topline"><span>PRIVATE / SITE MANAGEMENT</span><span>ADMIN</span></div>
+    <div class="admin-panel">
+      <h1 class="page-title">Manage<span style="color:var(--orange)">.</span></h1>
+      <div class="admin-note" id="backendStatus">서버 연결 상태를 확인하고 있습니다.</div>
+      <div class="admin-login" id="adminLogin">
+        <h3>관리자 로그인</h3>
+        <div class="admin-row"><input class="admin-input" id="adminEmail" type="email" autocomplete="username" placeholder="관리자 이메일"><input class="admin-input" id="adminPassword" type="password" autocomplete="current-password" placeholder="비밀번호"><button class="orange-btn" id="loginButton">로그인</button></div>
+        <p class="page-sub" style="margin:10px 0 0">관리자 계정은 Supabase 대시보드에서 생성하고 권한을 부여해야 합니다.</p>
+      </div>
+      <div id="adminEditor" hidden>
+        <div class="admin-row" style="justify-content:space-between;align-items:center;margin:18px 0"><span id="adminSignedIn" class="page-sub" style="margin:0"></span><button class="plain-btn" id="logoutButton">로그아웃</button></div>
+      <div class="admin-section">
+        <h3>메인 홈 텍스트 수정</h3>
+        <div class="admin-fields">
+          <div class="admin-field full"><label for="homeKickerInput">상단 작은 문구</label><input class="admin-input" id="homeKickerInput"></div>
+          <div class="admin-field full"><label for="homeTitleInput">메인 제목 (줄바꿈 가능)</label><textarea class="admin-input" id="homeTitleInput"></textarea></div>
+          <div class="admin-field full"><label for="homeDescriptionInput">자기소개 문구</label><textarea class="admin-input" id="homeDescriptionInput"></textarea></div>
+          <div class="admin-field"><label for="homeFooterLeftInput">하단 왼쪽 문구</label><input class="admin-input" id="homeFooterLeftInput"></div>
+          <div class="admin-field"><label for="homeFooterRightInput">하단 오른쪽 문구</label><input class="admin-input" id="homeFooterRightInput"></div>
+        </div>
+        <div style="margin-top:12px"><button class="orange-btn" id="saveHomeText">메인 홈 저장</button></div>
+      </div>
+      <div class="admin-section">
+        <h3>컨택 페이지 텍스트 수정</h3>
+        <div class="admin-fields">
+          <div class="admin-field full"><label for="contactKickerInput">상단 작은 문구</label><input class="admin-input" id="contactKickerInput"></div>
+          <div class="admin-field full"><label for="contactTitleInput">큰 제목</label><input class="admin-input" id="contactTitleInput"></div>
+        </div>
+        <div style="margin-top:12px"><button class="orange-btn" id="saveContactText">컨택 문구 저장</button></div>
+      </div>
+      <div class="admin-section">
+        <h3>카테고리 관리</h3>
+        <div class="admin-row"><input class="admin-input" id="newCategory" placeholder="새 카테고리 이름"><button class="orange-btn" id="addCategory">카테고리 추가</button></div>
+        <div class="admin-list" id="adminCategories"></div>
+      </div>
+      <div class="admin-section">
+        <h3>작업물 관리 · 추가 및 순서 변경</h3>
+        <div class="admin-row"><input class="admin-input" id="workImage" type="file" accept="image/*"><select class="admin-input" id="workCategory" aria-label="작업물 카테고리"></select><button class="orange-btn" id="addWork">이미지 추가</button></div>
+        <p class="page-sub" style="margin:10px 0 0">작품 순서는 위·아래 버튼으로 변경할 수 있습니다. 갤러리에서는 원본 가로·세로 비율을 유지해 앨범처럼 콜라주로 배치됩니다.</p>
+        <div class="admin-list" id="adminWorks"></div>
+      </div>
+      <div class="admin-section">
+        <h3>연락처 수정</h3>
+        <div class="admin-row" style="margin-bottom:8px"><input class="admin-input" id="twitterInput" placeholder="Twitter / X 아이디"><input class="admin-input" id="instaInput" placeholder="Instagram 아이디"></div>
+        <div class="admin-row"><input class="admin-input" id="emailInput" placeholder="이메일 주소"><button class="orange-btn" id="saveContacts">연락처 저장</button></div>
+      </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script>
+const initialCategories=['ILLUSTRATION','CHARACTER','ETC.'];
+const defaults={
+ homeKicker:'WELCOME TO MY WORLD',homeTitle:"Hello,\nI'm YEOL.",
+ homeDescription:'안녕하세요, 일러스트레이터 열입니다.\n그림으로 취향과 이야기를 수집하고, 저만의 시선으로 표현합니다.',
+ homeFooterLeft:'ILLUSTRATION & VISUAL STORIES',homeFooterRight:'SCROLL NOT REQUIRED ↓',
+ contactKicker:'HAVE A NICE DAY',contactTitle:"Let's talk.",
+ twitter:'YOUR_ID',instagram:'YOUR_ID',email:'your@email.com'
+};
+let db=null, categories=[], works=[], siteData={...defaults}, currentFilter='ALL', isAdmin=false;
+const $=id=>document.getElementById(id);
+const status=(message)=>{$('backendStatus').textContent=message};
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='works')renderWorks();if(name==='admin')refreshAdminView();window.scrollTo(0,0)}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function escapeHtml(value){return String(value??'').replace(/[&<>\"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
+function applySiteCopy(){
+ $('homeKicker').textContent=siteData.homeKicker||'';
+ $('homeTitle').innerHTML=escapeHtml(siteData.homeTitle||'').replace(/\n/g,'<br>').replace(/YEOL\./g,'YEOL<span>.</span>');
+ const desc=$('homeDescription');desc.textContent=siteData.homeDescription||'';desc.style.whiteSpace='pre-line';
+ $('homeFooterLeft').textContent=siteData.homeFooterLeft||'';$('homeFooterRight').textContent=siteData.homeFooterRight||'';
+ $('contactKicker').textContent=siteData.contactKicker||'';
+ $('contactTitle').innerHTML=escapeHtml(siteData.contactTitle||'').replace(/\n/g,'<br>').replace(/\.$/,'<span>.</span>');
+}
+function applyContacts(){const t=(siteData.twitter||'').replace(/^@/,'');const i=(siteData.instagram||'').replace(/^@/,'');$('twitterLink').href='https://twitter.com/'+t;$('twitterText').textContent='@'+t+' ↗';$('instaLink').href='https://instagram.com/'+i;$('instaText').textContent='@'+i+' ↗';$('emailLink').href='mailto:'+(siteData.email||'');$('emailText').textContent=(siteData.email||'')+' ↗'}
+async function loadPublicData(){
+ if(!db){status('서버 설정이 아직 완료되지 않았습니다. config.js에 Supabase URL과 공개 키를 입력해 주세요.');return}
+ const [s,c,w]=await Promise.all([
+  db.from('site_settings').select('data').eq('id','main').maybeSingle(),
+  db.from('categories').select('name,sort_order').order('sort_order'),
+  db.from('works').select('id,category,image_path,sort_order').order('sort_order')
+ ]);
+ if(s.error||c.error||w.error){console.error(s.error,c.error,w.error);status('데이터를 불러오지 못했습니다. Supabase SQL 설정과 공개 읽기 정책을 확인해 주세요.');return}
+ siteData={...defaults,...(s.data?.data||{})};categories=(c.data||[]).map(x=>x.name);works=(w.data||[]).map(x=>({...x,src:db.storage.from('portfolio-images').getPublicUrl(x.image_path).data.publicUrl}));
+ applySiteCopy();applyContacts();renderWorks();
+}
+function renderWorks(){
+ const tabs=$('categoryTabs');tabs.innerHTML='';
+ ['ALL',...categories].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.className=(c===currentFilter?'active':'');b.onclick=()=>{currentFilter=c;renderWorks()};tabs.append(b)});
+ const wall=$('artWall');wall.innerHTML='';
+ works.filter(w=>currentFilter==='ALL'||w.category===currentFilter).forEach(w=>{const tile=document.createElement('div');tile.className='art-tile';const img=document.createElement('img');img.src=w.src;img.alt='YEOL illustration';img.loading='lazy';tile.append(img);const tag=document.createElement('span');tag.className='tile-category';tag.textContent=w.category;tile.append(tag);wall.append(tile)});
+}
+async function refreshAdminView(){
+ if(!db){$('adminLogin').hidden=true;$('adminEditor').hidden=true;return}
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){isAdmin=false;$('adminLogin').hidden=false;$('adminEditor').hidden=true;return}
+ const {data,error}=await db.rpc('is_admin');
+ if(error||!data){isAdmin=false;$('adminLogin').hidden=false;$('adminEditor').hidden=true;status('로그인 계정에 관리자 권한이 없습니다. Supabase에서 admin_users 등록을 확인해 주세요.');return}
+ isAdmin=true;$('adminLogin').hidden=true;$('adminEditor').hidden=false;$('adminSignedIn').textContent=session.user.email+' 계정으로 로그인됨';
+ await loadPublicData();renderAdmin();
+}
+function renderAdmin(){
+ const list=$('adminCategories');list.innerHTML='';
+ categories.forEach(c=>{const row=document.createElement('div');row.className='admin-item';const name=document.createElement('span');name.textContent=c;const del=document.createElement('button');del.textContent='삭제';del.onclick=async()=>{if(works.some(w=>w.category===c)){alert('이 카테고리에 등록된 작업물이 있어 삭제할 수 없습니다.');return}if(!confirm(c+' 카테고리를 삭제할까요?'))return;const {error}=await db.from('categories').delete().eq('name',c);if(error){alert(error.message);return}await loadPublicData();renderAdmin()};row.append(name,del);list.append(row)});
+ const select=$('workCategory');select.innerHTML='';categories.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;select.append(o)});
+ const wl=$('adminWorks');wl.innerHTML='';
+ works.forEach((w,index)=>{const row=document.createElement('div');row.className='admin-item';const label=document.createElement('span');label.textContent=(index+1)+'. 작업물 · '+w.category;const actions=document.createElement('div');actions.className='admin-work-actions';const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=index===0;up.onclick=()=>moveWork(index,-1);const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=index===works.length-1;down.onclick=()=>moveWork(index,1);const del=document.createElement('button');del.type='button';del.className='delete-work';del.textContent='삭제';del.onclick=()=>deleteWork(w);actions.append(up,down,del);row.append(label,actions);wl.append(row)});
+ $('twitterInput').value=siteData.twitter||'';$('instaInput').value=siteData.instagram||'';$('emailInput').value=siteData.email||'';
+ $('homeKickerInput').value=siteData.homeKicker||'';$('homeTitleInput').value=siteData.homeTitle||'';$('homeDescriptionInput').value=siteData.homeDescription||'';$('homeFooterLeftInput').value=siteData.homeFooterLeft||'';$('homeFooterRightInput').value=siteData.homeFooterRight||'';$('contactKickerInput').value=siteData.contactKicker||'';$('contactTitleInput').value=siteData.contactTitle||'';
+}
+async function moveWork(index,direction){const target=index+direction;if(target<0||target>=works.length)return;const ordered=[...works];[ordered[index],ordered[target]]=[ordered[target],ordered[index]];for(let i=0;i<ordered.length;i++){const {error}=await db.from('works').update({sort_order:i}).eq('id',ordered[i].id);if(error){alert('순서 저장 실패: '+error.message);return}}await loadPublicData();renderAdmin()}
+async function deleteWork(w){if(!confirm('이 작업물을 삭제할까요?'))return;const {error}=await db.from('works').delete().eq('id',w.id);if(error){alert(error.message);return}const removed=await db.storage.from('portfolio-images').remove([w.image_path]);if(removed.error)console.warn(removed.error);await loadPublicData();renderAdmin()}
+$('loginButton').onclick=async()=>{const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password){alert('이메일과 비밀번호를 입력해 주세요.');return}const {error}=await db.auth.signInWithPassword({email,password});if(error){alert('로그인 실패: '+error.message);return}await refreshAdminView()};
+$('logoutButton').onclick=async()=>{await db.auth.signOut();await refreshAdminView()};
+$('addCategory').onclick=async()=>{const v=$('newCategory').value.trim().toUpperCase();if(!v)return;if(categories.includes(v)){alert('이미 있는 카테고리입니다.');return}const {error}=await db.from('categories').insert({name:v,sort_order:categories.length});if(error){alert(error.message);return}$('newCategory').value='';await loadPublicData();renderAdmin()};
+$('addWork').onclick=async()=>{const file=$('workImage').files[0],cat=$('workCategory').value;if(!file){alert('먼저 이미지 파일을 선택해 주세요.');return}if(!file.type.startsWith('image/')){alert('이미지 파일만 업로드할 수 있습니다.');return}if(file.size>20*1024*1024){alert('이미지는 20MB 이하로 업로드해 주세요.');return}const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=crypto.randomUUID()+'-'+safeName;const upload=await db.storage.from('portfolio-images').upload(path,file,{cacheControl:'3600',upsert:false});if(upload.error){alert('이미지 업로드 실패: '+upload.error.message);return}const {error}=await db.from('works').insert({category:cat,image_path:path,sort_order:works.length});if(error){await db.storage.from('portfolio-images').remove([path]);alert('작업물 저장 실패: '+error.message);return}$('workImage').value='';await loadPublicData();renderAdmin();alert('작업물을 서버에 저장했습니다.')};
+async function saveSettings(){const {error}=await db.from('site_settings').upsert({id:'main',data:siteData});if(error){alert('저장 실패: '+error.message);return false}applySiteCopy();applyContacts();return true}
+$('saveContacts').onclick=async()=>{siteData.twitter=$('twitterInput').value.trim()||'YOUR_ID';siteData.instagram=$('instaInput').value.trim()||'YOUR_ID';siteData.email=$('emailInput').value.trim()||'your@email.com';if(await saveSettings())alert('연락처를 서버에 저장했습니다.')};
+$('saveHomeText').onclick=async()=>{siteData.homeKicker=$('homeKickerInput').value;siteData.homeTitle=$('homeTitleInput').value;siteData.homeDescription=$('homeDescriptionInput').value;siteData.homeFooterLeft=$('homeFooterLeftInput').value;siteData.homeFooterRight=$('homeFooterRightInput').value;if(await saveSettings())alert('메인 홈 문구를 서버에 저장했습니다.')};
+$('saveContactText').onclick=async()=>{siteData.contactKicker=$('contactKickerInput').value;siteData.contactTitle=$('contactTitleInput').value;if(await saveSettings())alert('컨택 문구를 서버에 저장했습니다.')};
+(async function init(){
+ if(!window.supabase||!window.YEOL_SUPABASE_URL||!window.YEOL_SUPABASE_ANON_KEY||window.YEOL_SUPABASE_URL.includes('YOUR_')){status('서버 설정 전입니다. config.js에 Supabase 프로젝트 URL과 anon public key를 입력해야 합니다.');$('adminLogin').hidden=true;$('adminEditor').hidden=true;return}
+ db=window.supabase.createClient(window.YEOL_SUPABASE_URL,window.YEOL_SUPABASE_ANON_KEY);
+ await loadPublicData();await refreshAdminView();
+ db.auth.onAuthStateChange(()=>{setTimeout(()=>refreshAdminView(),0)});
+})();
+</script>
+</body>
+</html>
